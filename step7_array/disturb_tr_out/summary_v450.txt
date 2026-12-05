@@ -1,0 +1,103 @@
+
+=== VDD 0.45 V, 27 C   (A_VT 2.4 mV*um, N_IS 500; hold P = 6.81e-12 per lobe, beta 6.78)
+  STATIC (mc_assist-style):  nominal thresholds  write needs NBL >= -106.8 mV,  disturb flips at NBL >= 237.7 mV   (MPP beta write 5.50, dist 5.22)
+   NBL[mV]   P_write     ESS   P_dist      ESS   P_cell     sigma   Y128    pass
+      40    4.13e-06     67   4.15e-10     35   8.26e-06    4.31  0.000      
+      50    6.14e-07     63   3.24e-09     48   1.23e-06    4.71  0.275      
+      60    9.64e-08     68   1.62e-08     63   2.09e-07    5.06  0.803      
+      70    1.22e-08     53   9.21e-08     76   1.17e-07    5.17  0.885      
+      80    1.59e-09     38   4.54e-07     80   4.57e-07    4.91  0.619      
+      90    2.00e-10     38   1.89e-06     70   1.89e-06    4.62  0.138      
+     100    1.88e-11     25   7.83e-06     63   7.83e-06    4.32  0.000       (low ESS)
+     110    1.77e-12     16   3.09e-05     46   3.09e-05    4.01  0.000       (low ESS)
+   best: NBL 70 mV, sigma 5.17, Y128 0.885
+  TRANSIENT, T_NBL 50 ps, T0 50 ps:  nominal thresholds  write needs NBL >= -54.2 mV,  disturb flips at NBL >= 295.0 mV   (MPP beta write 3.61, dist 9.65)
+   NBL[mV]   P_write     ESS   P_dist      ESS   P_cell     sigma   Y128    pass
+      40    2.54e-03     94   2.20e-24      3   5.09e-03    2.57  0.000       (low ESS)
+      50    1.35e-03    104   2.44e-23      6   2.69e-03    2.78  0.000       (low ESS)
+      60    4.96e-04    103   9.95e-22      6   9.92e-04    3.09  0.000       (low ESS)
+      70    1.48e-04     82   1.19e-19      2   2.97e-04    3.43  0.000       (low ESS)
+      80    4.95e-05     87   1.60e-18      6   9.90e-05    3.72  0.000       (low ESS)
+      90    1.15e-05     72   1.36e-17      6   2.30e-05    4.07  0.000       (low ESS)
+     100    2.79e-06     46   5.89e-16      7   5.57e-06    4.39  0.003       (low ESS)
+     110    3.48e-07     26   3.33e-14      3   6.96e-07    4.83  0.482       (low ESS)
+   best: NBL 110 mV, sigma 4.83, Y128 0.482 (low ESS)
+  TRANSIENT, T_NBL 100 ps, T0 50 ps:  nominal thresholds  write needs NBL >= -65.9 mV,  disturb flips at NBL >= 281.6 mV   (MPP beta write 4.29, dist 9.13)
+   NBL[mV]   P_write     ESS   P_dist      ESS   P_cell     sigma   Y128    pass
+      40    4.59e-04     66   1.88e-22      7   9.19e-04    3.12  0.000       (low ESS)
+      50    1.24e-04     66   1.43e-20      5   2.48e-04    3.48  0.000       (low ESS)
+      60    4.04e-05     90   7.85e-19      2   8.09e-05    3.77  0.000       (low ESS)
+      70    1.09e-05     95   8.28e-18      4   2.18e-05    4.09  0.000       (low ESS)
+      80    1.76e-06     58   2.56e-16      4   3.52e-06    4.49  0.025       (low ESS)
+      90    3.75e-07     58   3.35e-15      4   7.50e-07    4.81  0.455       (low ESS)
+     100    5.26e-08     35   1.05e-13      2   1.05e-07    5.19  0.896       (low ESS)
+     110    1.02e-08     27   2.22e-12      4   2.04e-08    5.49  0.979       (low ESS)
+   best: NBL 110 mV, sigma 5.49, Y128 0.979 (low ESS)
+  TRANSIENT, T_NBL 200 ps, T0 50 ps:  nominal thresholds  write needs NBL >= -79.8 mV,  disturb flips at NBL >= 268.3 mV   (MPP beta write 4.89, dist 8.37)
+   NBL[mV]   P_write     ESS   P_dist      ESS   P_cell     sigma   Y128    pass
+      40    5.01e-05     68   8.12e-19      2   1.00e-04    3.72  0.000       (low ESS)
+      50    1.37e-05     78   1.71e-18      5   2.75e-05    4.03  0.000       (low ESS)
+      60    2.42e-06     66   1.98e-16      2   4.84e-06    4.42  0.006       (low ESS)
+      70    4.25e-07     69   5.59e-15      4   8.51e-07    4.79  0.410       (low ESS)
+      80    7.86e-08     61   7.56e-14     11   1.57e-07    5.11  0.848       (low ESS)
+      90    1.13e-08     45   6.32e-12      4   2.25e-08    5.47  0.977       (low ESS)
+     100    1.56e-09     29   2.73e-11      7   3.16e-09    5.81  0.997  PASS (low ESS)
+     110    1.72e-10     21   6.15e-11      5   4.19e-10    6.14  1.000  PASS (low ESS)
+   best: NBL 110 mV, sigma 6.14, Y128 1.000 (low ESS)
+
+=== VDD 0.45 V, 85 C   (A_VT 2.4 mV*um, N_IS 500; hold P = 2.09e-10 per lobe, beta 6.29)
+  STATIC (mc_assist-style):  nominal thresholds  write needs NBL >= -119.0 mV,  disturb flips at NBL >= 226.7 mV   (MPP beta write 5.44, dist 4.65)
+   NBL[mV]   P_write     ESS   P_dist      ESS   P_cell     sigma   Y128    pass
+      40    3.51e-06     69   1.76e-08     40   7.04e-06    4.34  0.001      
+      50    5.80e-07     67   9.36e-08     59   1.25e-06    4.71  0.268      
+      60    1.06e-07     67   4.04e-07     70   6.17e-07    4.85  0.524      
+      70    2.08e-08     62   1.73e-06     83   1.77e-06    4.64  0.156      
+      80    3.43e-09     59   6.05e-06     88   6.06e-06    4.38  0.002      
+      90    4.25e-10     38   2.48e-05     76   2.48e-05    4.06  0.000      
+     100    5.52e-11     27   9.06e-05     88   9.06e-05    3.74  0.000       (low ESS)
+     110    5.43e-12     14   2.52e-04     67   2.52e-04    3.48  0.000       (low ESS)
+   best: NBL 60 mV, sigma 4.85, Y128 0.524
+  TRANSIENT, T_NBL 50 ps, T0 50 ps:  nominal thresholds  write needs NBL >= -50.6 mV,  disturb flips at NBL >= 296.3 mV   (MPP beta write 3.25, dist 8.70)
+   NBL[mV]   P_write     ESS   P_dist      ESS   P_cell     sigma   Y128    pass
+      40    7.50e-03     90   3.37e-22      6   1.50e-02    2.17  0.000       (low ESS)
+      50    3.78e-03     53   9.64e-21      8   7.56e-03    2.43  0.000       (low ESS)
+      60    2.17e-03     24   2.11e-19      7   4.35e-03    2.62  0.000       (low ESS)
+      70    8.25e-04    120   6.59e-18     18   1.65e-03    2.94  0.000       (low ESS)
+      80    2.92e-04     91   1.47e-16     15   5.85e-04    3.25  0.000       (low ESS)
+      90    8.90e-05     62   3.12e-15     13   1.78e-04    3.57  0.000       (low ESS)
+     100    2.61e-05     20   5.00e-14     13   5.22e-05    3.88  0.000       (low ESS)
+     110    1.04e-05      6   1.04e-12      9   2.09e-05    4.10  0.000       (low ESS)
+   best: NBL 110 mV, sigma 4.10, Y128 0.000 (low ESS)
+  TRANSIENT, T_NBL 100 ps, T0 50 ps:  nominal thresholds  write needs NBL >= -64.6 mV,  disturb flips at NBL >= 279.5 mV   (MPP beta write 3.96, dist 8.01)
+   NBL[mV]   P_write     ESS   P_dist      ESS   P_cell     sigma   Y128    pass
+      40    9.52e-04     82   1.13e-19      8   1.90e-03    2.89  0.000       (low ESS)
+      50    3.63e-04     76   2.44e-18     10   7.25e-04    3.18  0.000       (low ESS)
+      60    1.26e-04     95   6.30e-17      9   2.52e-04    3.48  0.000       (low ESS)
+      70    4.11e-05     87   9.89e-16     24   8.22e-05    3.77  0.000       (low ESS)
+      80    1.02e-05     48   3.66e-14     16   2.05e-05    4.10  0.000       (low ESS)
+      90    2.80e-06     48   5.26e-13     10   5.61e-06    4.39  0.003       (low ESS)
+     100    5.10e-07     47   1.01e-11     14   1.02e-06    4.75  0.343       (low ESS)
+     110    8.38e-08     25   1.67e-10     15   1.68e-07    5.10  0.838       (low ESS)
+   best: NBL 110 mV, sigma 5.10, Y128 0.838 (low ESS)
+  TRANSIENT, T_NBL 200 ps, T0 50 ps:  nominal thresholds  write needs NBL >= -81.3 mV,  disturb flips at NBL >= 262.9 mV   (MPP beta write 4.68, dist 7.22)
+   NBL[mV]   P_write     ESS   P_dist      ESS   P_cell     sigma   Y128    pass
+      40    9.81e-05     66   1.20e-16      9   1.96e-04    3.55  0.000       (low ESS)
+      50    3.09e-05     79   1.51e-15      9   6.18e-05    3.84  0.000       (low ESS)
+      60    6.99e-06     73   2.72e-14     20   1.40e-05    4.19  0.000       (low ESS)
+      70    1.57e-06     78   5.81e-13     20   3.14e-06    4.52  0.037       (low ESS)
+      80    3.49e-07     38   8.12e-12     29   6.98e-07    4.83  0.481       (low ESS)
+      90    5.78e-08     55   9.43e-11     29   1.16e-07    5.17  0.885       (low ESS)
+     100    9.51e-09     35   1.04e-09     13   2.05e-08    5.49  0.979       (low ESS)
+     110    1.44e-09     23   1.77e-08     13   2.10e-08    5.48  0.978       (low ESS)
+   best: NBL 100 mV, sigma 5.49, Y128 0.979 (low ESS)
+
+=== BEST NBL PER CASE ===
+ VDD 0.45   27 C  STATIC (mc_assist-style)           NBL   70 mV  sigma  5.17  Y128 0.885
+ VDD 0.45   27 C  TRANSIENT, T_NBL 50 ps, T0 50 ps   NBL  110 mV  sigma  4.83  Y128 0.482 (low ESS)
+ VDD 0.45   27 C  TRANSIENT, T_NBL 100 ps, T0 50 ps  NBL  110 mV  sigma  5.49  Y128 0.979 (low ESS)
+ VDD 0.45   27 C  TRANSIENT, T_NBL 200 ps, T0 50 ps  NBL  110 mV  sigma  6.14  Y128 1.000  PASS (low ESS)
+ VDD 0.45   85 C  STATIC (mc_assist-style)           NBL   60 mV  sigma  4.85  Y128 0.524
+ VDD 0.45   85 C  TRANSIENT, T_NBL 50 ps, T0 50 ps   NBL  110 mV  sigma  4.10  Y128 0.000 (low ESS)
+ VDD 0.45   85 C  TRANSIENT, T_NBL 100 ps, T0 50 ps  NBL  110 mV  sigma  5.10  Y128 0.838 (low ESS)
+ VDD 0.45   85 C  TRANSIENT, T_NBL 200 ps, T0 50 ps  NBL  100 mV  sigma  5.49  Y128 0.979 (low ESS)
+ A design point passes only if ONE (NBL, T_NBL) passes at EVERY temperature.

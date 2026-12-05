@@ -1,0 +1,25 @@
+design,regime,avt,vdds_tested,vmin_yield99_128KB,vmin_6p6_sigma
+6T,6T,1.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+6T,6T,2.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+6T,6T,3.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+6T,6T,4.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+6T-A,6T,1.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+6T-A,6T,2.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+6T-A,6T,3.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+6T-A,6T,4.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T,HS,1.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T,HS,2.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T,HS,3.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T,HS,4.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T,RW,1.0,0.35 0.40 0.45 0.50,0.4,0.45
+8T,RW,2.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T,RW,3.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T,RW,4.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T-HS-A,HS,1.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T-HS-A,HS,2.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T-HS-A,HS,3.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T-HS-A,HS,4.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T-RW-A,RW,1.0,0.35 0.40 0.45 0.50,0.4,0.45
+8T-RW-A,RW,2.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T-RW-A,RW,3.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes
+8T-RW-A,RW,4.0,0.35 0.40 0.45 0.50,none tested passes,none tested passes

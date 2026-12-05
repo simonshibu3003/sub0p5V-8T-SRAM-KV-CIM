@@ -1,0 +1,65 @@
+
+=== 8T row-wide column at 0.45 V: NBL always (chosen design) vs AWAC (Qiu et al., TCAS-I 2026) ===
+C_BL 40.6 fF, A_VT 2.4 mV*um, write corner SF. 'NBL, same window' = the chosen design's 200 ps NBL pulse at the end of a write window as long as AWAC's (control: separates the assist from the extra time).
+
+-- 27 C --
+ baseline: BL fall at SF 2148 ps; C0 11.3 fF (x0.84 of the ideal-coupling value, boost inverter scaled with it) -> NVSS -110 mV at SF
+ write window: base 2.42 ns, same-window and AWAC 6.74 ns (weak-cell detection 3.90 ns)
+  TT typical: base ok=True  NVSS -119.8 mV E  16.7 fJ | same-win ok=True  | AWAC ok=True  fired=False E  13.8 fJ t_det    -   
+  TT weak   : base ok=True  NVSS -120.2 mV E  18.5 fJ | same-win ok=True  | AWAC ok=True  fired=False E  15.9 fJ t_det    -   
+  SF typical: base ok=True  NVSS -110.0 mV E  16.7 fJ | same-win ok=True  | AWAC ok=True  fired=False E  14.7 fJ t_det    -   
+  SF weak   : base ok=False NVSS -102.8 mV E  18.0 fJ | same-win ok=False | AWAC ok=True  fired=True  E  25.0 fJ t_det 3.90 ns
+  FF typical: base ok=True  NVSS  -98.8 mV E  17.9 fJ | same-win ok=True  | AWAC ok=True  fired=False E  14.9 fJ t_det    -   
+  FF weak   : base ok=True  NVSS  -99.9 mV E  19.5 fJ | same-win ok=True  | AWAC ok=True  fired=False E  17.0 fJ t_det    -   
+  periphery leakage per column: TT base 2.27 nW, AWAC 4.56 nW; FF base 4.67 nW, AWAC 9.41 nW
+  column disturb P(110 mV) vs NBL exposure: 50 ps 3.33e-14, 100 ps 2.22e-12, 200 ps 6.15e-11, 500 ps 1.59e-07, 1000 ps 1.77e-06, 2000 ps 7.42e-06, 4000 ps 2.06e-05, static 3.09e-05
+
+-- 85 C --
+ baseline: BL fall at SF 2883 ps; C0 10.1 fF (x0.75 of the ideal-coupling value, boost inverter scaled with it) -> NVSS -110 mV at SF
+ write window: base 3.15 ns, same-window and AWAC 6.81 ns (weak-cell detection 3.94 ns)
+  TT typical: base ok=True  NVSS -122.7 mV E  14.8 fJ | same-win ok=True  | AWAC ok=True  fired=False E  13.2 fJ t_det    -   
+  TT weak   : base ok=True  NVSS -121.8 mV E  16.8 fJ | same-win ok=True  | AWAC ok=True  fired=True  E  19.8 fJ t_det 4.76 ns  <- fired AFTER the cell had flipped (bitline leakage)
+  SF typical: base ok=True  NVSS -110.1 mV E  15.6 fJ | same-win ok=True  | AWAC ok=True  fired=True  E  18.5 fJ t_det 6.36 ns  <- fired AFTER the cell had flipped (bitline leakage)
+  SF weak   : base ok=False NVSS -102.7 mV E  16.9 fJ | same-win ok=False | AWAC ok=True  fired=True  E  23.1 fJ t_det 3.94 ns
+  FF typical: base ok=True  NVSS -104.8 mV E  17.5 fJ | same-win ok=True  | AWAC ok=True  fired=True  E  20.2 fJ t_det 6.48 ns  <- fired AFTER the cell had flipped (bitline leakage)
+  FF weak   : base ok=True  NVSS -105.3 mV E  19.4 fJ | same-win ok=True  | AWAC ok=True  fired=True  E  21.8 fJ t_det 2.84 ns  <- fired AFTER the cell had flipped (bitline leakage)
+  periphery leakage per column: TT base 5.87 nW, AWAC 12.06 nW; FF base 11.00 nW, AWAC 24.19 nW
+  column disturb P(110 mV) vs NBL exposure: 50 ps 1.04e-12, 100 ps 1.67e-10, 200 ps 1.77e-08, 500 ps 1.61e-06, 1000 ps 2.02e-05, 2000 ps 6.64e-05, 4000 ps 1.80e-04, static 2.52e-04
+
+--- COMPARISON (per 128 KB tile unless stated; * = ESS < 30, order of magnitude only) ---
+metric                                                    NBL always  NBL, same window              AWAC
+P_write per cell, 27 C (IS)                                1.03e-02*         1.84e-03*         5.42e-04*
+cell writes that fire the assist, 27 C                           1.0               1.0          1.72e-01
+columns that ever see NBL, 27 C                                1.000             1.000             1.000
+NBL exposure of unselected cells, 27 C (ps)                      200               200   2301 (p90 4001)
+P_disturb per cell, 27 C                                    6.15e-11          6.15e-11          9.12e-06
+P_cell, 27 C                                                2.06e-02          3.68e-03          1.09e-03
+sigma / Y128, 27 C                                       2.04 / 0.0%       2.68 / 0.0%       3.06 / 0.0%
+  (chosen design, ideal waveform, mc_disturb_tr, 27 C)          4.19e-10                 -                 -
+P_write per cell, 85 C (IS)                                1.68e-02*         2.22e-03*          3.19e-04
+cell writes that fire the assist, 85 C                           1.0               1.0          5.22e-01
+columns that ever see NBL, 85 C                                1.000             1.000             1.000
+NBL exposure of unselected cells, 85 C (ps)                      200               200   2165 (p90 3505)
+P_disturb per cell, 85 C                                    1.77e-08          1.77e-08          7.44e-05
+P_cell, 85 C                                                3.36e-02          4.43e-03          7.13e-04
+sigma / Y128, 85 C                                       1.83 / 0.0%       2.62 / 0.0%       3.19 / 0.0%
+  (chosen design, ideal waveform, mc_disturb_tr, 85 C)          2.10e-08                 -                 -
+write energy per column, TT 27 C (fJ)                           16.7              16.9              15.7
+  change vs NBL always (fJ per written bit)                    +0.00             +0.16             -1.01
+write window (ns)                                               2.42              6.74              6.74
+write cycle of the macro (ns)                                  16.55             20.88             20.88
+read cycle = tile clock (ns, unchanged)                        45.92             45.92             45.92
+extra clock cycles per KV write                                    0                 0                 0
+periphery transistors per column                                   7                 7                28
+added area per tile (mm2)                                     0.0000            0.0000            0.0288
+tile area (mm2)                                               1.3332            1.3332            1.3619
+periphery leakage per tile, TT 27 C (uW)                        18.6              18.6              37.4
+periphery leakage per tile, FF 85 C (uW)                        90.1              90.1             198.2
+GPT-2 energy per token, 27C TT (uJ)                            54.14             54.14             55.11
+  of which leakage / write change (uJ)               +0.00 / +0.0000   +0.00 / +0.0000   +0.97 / -0.0001
+tokens/s, 27C TT                                                2782              2782              2782
+GPT-2 energy per token, 85C FF (uJ)                           354.16            354.16            359.75
+  of which leakage / write change (uJ)               +0.00 / +0.0000   +0.00 / +0.0000   +5.60 / -0.0001
+tokens/s, 85C FF                                                2782              2782              2782
+
+All three columns use the same real write driver, boost capacitor (sized at SF for -110 mV) and 127-cell bitline leakage, so their P_write are directly comparable. P_write: two-stage importance sampling of the full column netlists (cell + C-element mismatch). P_disturb: mc_disturb_tr.py (ideal -110 mV pulse, FS) at the NBL exposure of each design; AWAC keeps NBL on from detection to the end of the window, so its exposure is the weighted median of (window - detection time) over the firing samples, times the share of columns that ever fire. Hold unchanged.

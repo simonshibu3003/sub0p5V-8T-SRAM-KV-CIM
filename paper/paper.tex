@@ -1,0 +1,360 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Pc}{P_{\mathrm{cell}}}
+\newcommand{\VDD}{V_{\mathrm{DD}}}
+\newcommand{\uA}{\,\textmu A}
+\newcommand{\um}{\textmu m}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{A Sub-0.5\,V 8T SRAM KV-Cache Tile with\\ Compute-in-Memory for GPT-2 Inference}
+
+\author{\IEEEauthorblockN{Simon Shibu}
+\IEEEauthorblockA{\textit{International Institute of Information Technology} \\
+Hyderabad, India}
+\and
+\IEEEauthorblockN{Nandish P}
+\IEEEauthorblockA{\textit{International Institute of Information Technology} \\
+Hyderabad, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Transformer language models re-read their entire key--value (KV) cache for every generated token, which makes the cache a natural target for low-voltage on-chip SRAM and for compute-in-memory (CIM). This paper presents a 128\,KB KV-cache tile designed in a 45\,nm predictive technology (FreePDK3D45) that operates at 0.45\,V and computes attention on the same array. An 8T bitcell with a decoupled read port is combined with row-wide writes, which removes half-selected cells, and a negative-bitline (NBL) write assist applied as a 200\,ps pulse. Importance-sampling Monte Carlo shows that the short pulse suppresses column disturb and reaches 6.14$\sigma$ (99.96\,\% yield of a 128\,KB macro) at 27\,\textdegree C, whereas a statically applied assist cannot exceed 5.17$\sigma$. A published adaptive write-assist circuit was built on the same column and rejected because it doubles periphery leakage for a 6\,\% write-energy saving. For inference, the 8T read port is used as an AND gate to compute $p\!\cdot\!V$ bit-serially with zero skipping, while $q\!\cdot\!K^{\mathsf{T}}$ is computed beside the array. With GPT-2 small's KV cache held in 144 tiles, WikiText-2 perplexity changes by only +0.06\,\%, the tile model is bit-exact, and attention costs 54.1\,\textmu J per token (22.1\,TOPS/W dynamic), 5.3$\times$ less energy and 6.4$\times$ faster than reading the same SRAM conventionally. Leakage accounts for 98\,\% of the energy per token.
+\end{abstract}
+
+\begin{IEEEkeywords}
+SRAM, near-threshold, 8T bitcell, write assist, negative bitline, importance sampling, compute-in-memory, KV cache, transformer inference
+\end{IEEEkeywords}
+
+\section{Introduction}
+During autoregressive generation, a transformer attends from each new token to all earlier ones \cite{vaswani2017}. To avoid recomputation, the keys ($K$) and values ($V$) of earlier tokens are kept in a KV cache, which is read in full for every generated token \cite{pope2023,kwon2023}. For GPT-2 small \cite{radford2019} (12 layers, 12 heads, head dimension 64, context 1,024 tokens) the INT8 cache is 18\,MB. Keeping it in on-chip SRAM at a low supply avoids off-chip transfers and reduces switching energy, which scales with $\VDD^2$. Below 0.5\,V, however, threshold-voltage mismatch becomes large compared with the supply, so the bitcell must be chosen, assisted and verified statistically to a failure rate near $10^{-9}$.
+
+This work designs such a memory and then uses it to compute attention. The contributions are:
+\begin{itemize}
+\item a cell and array architecture for sub-0.5\,V operation: an 8T cell with row-wide writes, compared against 6T cells of equal area;
+\item a statistical sign-off showing that a \emph{short} NBL pulse turns column disturb from the limiting failure into a negligible one, and a transistor-level evaluation of a recent adaptive write-assist circuit (AWAC) \cite{qiu2026} on the same column;
+\item a CIM tile that computes $p\!\cdot\!V$ inside the array using the 8T read port as an AND gate, with zero skipping, characterised at transistor level at 0.45\,V;
+\item an end-to-end evaluation on GPT-2 small: accuracy, latency and energy per token.
+\end{itemize}
+
+\section{Background and Related Work}
+\subsection{Low-voltage SRAM}
+In a 6T cell the read and write operations depend on the same transistor ratio: a strong access device helps writing but degrades read stability. The 8T cell adds a two-transistor read stack so that a read never disturbs the storage nodes \cite{chang2005}. Sub-threshold and near-threshold SRAMs built on 8T and 10T cells have operated down to 0.25--0.4\,V \cite{calhoun2007,verma2008,sinangil2009}; a 65\,nm 8T design reached its minimum energy point near 0.4\,V at below 0.1\,pJ/bit/access \cite{sinangil2009}. Write assists such as a negative bitline \cite{fujimura2010} and read assists such as wordline underdrive trade one margin against another. Qiu \textit{et al.} proposed an adaptive write assist that fires the NBL only when a C-element detects a failing write, saving 63--69\,\% of assist power in 40\,nm at 0.81\,V \cite{qiu2026}.
+
+\subsection{Statistical yield}
+Threshold mismatch follows Pelgrom's law, $\sigma_{V_t}=A_{VT}/\sqrt{WL}$ \cite{pelgrom1989}. Static noise margin (SNM) is the largest square in the butterfly curve \cite{seevinck1987}. Failure rates near $10^{-9}$ are estimated with importance sampling around the most probable failure point \cite{kanj2006}, which can be located with first-order reliability methods \cite{hasofer1974,rackwitz1978}.
+
+\subsection{Compute-in-memory for attention}
+Digital SRAM CIM macros reach 89\,TOPS/W in 22\,nm \cite{chih2021} and 60.4\,TOPS/W with 1--8\,b operands in 28\,nm \cite{oh2023}. For transformers, attention multiplies two data-dependent matrices, which conflicts with weight-stationary CIM. Recent designs address this with sparsity and zero skipping \cite{tu2023,liu2023}, re-formulated score computation \cite{yu2025} or standard-cell CIM with an integrated softmax \cite{ahn2026}. Most operate at 0.7--1.0\,V in 22--65\,nm and store weights, not the KV cache. This work instead stores the KV cache itself in a sub-0.5\,V array and writes each new token as one row-wide write.
+
+\section{Design Analysis}
+\subsection{Technology and pass criterion}
+All circuits use the FreePDK3D45 BSIM4 models \cite{stine2007} (regular-$V_t$ devices, $L=50$\,nm) in ngspice. Corners TT, SS and FF come from the PDK; SF and FS combine slow and fast NMOS/PMOS. Mismatch uses $A_{VT}=2.4$\,mV$\cdot$\um. A 128\,KB macro has 1,048,576 cells and no redundancy, so 99\,\% macro yield requires
+\begin{equation}
+\Pc \le 1-0.99^{1/2^{20}} = 9.585\times10^{-9} \;\Leftrightarrow\; 5.62\sigma ,
+\end{equation}
+where the $\sigma$-equivalent is $-\Phi^{-1}(\Pc)$.
+
+\subsection{Cell selection}
+Table~\ref{tab:cell} compares the best 6T (pull-up/access/pull-down 90/120/180\,nm) with an 8T whose core is sized for writing (90/180/90\,nm) and whose read stack (180/180\,nm) matches the 6T read current. A ratio sweep showed that no 6T sizing exceeds 72\,mV read SNM at 0.40\,V at the FS corner. The 8T's read SNM equals its hold SNM and its write margin is 61\,\% higher; its weak point is the half-select SNM of 48.5\,mV, caused by the strong access device.
+
+\begin{table}[t]
+\caption{Worst-corner metrics at 0.45\,V without assist}
+\label{tab:cell}
+\centering\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Metric (corner) & 6T 90/120/180 & 8T 90/180/90 \\
+\midrule
+Hold SNM (FS) & 152.7\,mV & 162.4\,mV \\
+Read SNM (FS) & 65.3\,mV & 162.4\,mV \\
+Half-select SNM (FS) & 65.3\,mV & 48.5\,mV \\
+Write margin (SF) & 66.4\,mV & 106.9\,mV \\
+Read current (SS) & 3.19\uA & 3.89\uA \\
+Data retention voltage & 105\,mV & 95\,mV \\
+Cell area (rule-based) & 0.350\,\um$^2$ & 0.446\,\um$^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Row-wide writes}
+In a KV cache a token is naturally one row: each bank's 128-bit row holds 16 INT8 elements of one key or value. Writing whole rows means no cell ever has its wordline on without being written, so the half-select condition never occurs and the write path needs no column multiplexer. The architecture therefore combines the decoupled read of the 8T with the absence of its only weak margin, at a 1.27$\times$ area cost.
+
+\subsection{Iso-area comparison}
+Fig.~\ref{fig:pareto} plots SNM against read energy per bit from 0.40 to 1.00\,V for the 8T and for 6T cells that fill the same 0.446\,\um$^2$ (uniformly upsized, the best-SNM sizing from a 365-point search, and both with wordline underdrive and NBL). The statistical SNM is the margin kept by the weakest cell of a 99\,\%-yield macro. The 8T has about twice the nominal SNM of any iso-area 6T. It reaches the stability-yield target at 0.40\,V (110\,fJ/bit, marginally), while the upsized iso-area 6T needs 0.70\,V (273\,fJ/bit). At equal supply the 6T reads about 19\,\% cheaper per bit because it senses a small differential swing; the 8T wins by operating at a lower supply.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/pareto.pdf}
+\caption{SNM vs.\ read energy per bit at iso-area (0.446\,\um$^2$), 0.40--1.00\,V, 128\,KB, TT 27\,\textdegree C energy. Left: nominal worst-corner read SNM. Right: statistical SNM at the 5.62$\sigma$ tail. Filled markers meet the stability-yield target. This test covers hold and read stability only.}
+\label{fig:pareto}
+\end{figure*}
+
+\subsection{Assists}
+Applied as ideal offsets, wordline underdrive buys 0.35--0.38\,mV of read SNM per mV but costs about 1\,mV of write margin per mV; it is not used, because the 8T's read is decoupled. The NBL adds write margin one for one, but the other cells on the written column see the negative bitline with their wordline off, and their leakage grows about $5\times$ per 50\,mV, which can flip a weak cell (\emph{column disturb}). A 100\,mV read-wordline boost raises read current $1.5\times$ without affecting any margin.
+
+\subsection{Monte Carlo methodology}
+Each failure mechanism is estimated separately and combined as
+\begin{equation}
+\Pc = 2P_{\mathrm{hold}} + 2P_{\mathrm{stab}} + 2P_{\mathrm{write}} + P_{\mathrm{dist}},
+\end{equation}
+where the factor 2 covers both stored values. For each mechanism the most probable failure point in the space of normalised threshold shifts is found by ray bisection followed by HL-RF iterations \cite{hasofer1974,rackwitz1978}; 500--1,000 samples are then drawn around it and weighted by their likelihood ratio \cite{kanj2006}. A Gaussian fit to plain Monte Carlo was tested and found to be off by factors of 12 to 3,800 in the tail, so it was not used.
+
+\subsection{Static screen}
+All candidates were first screened with \emph{static} tests, in which the NBL is held indefinitely, using the best assist setting per point (Fig.~\ref{fig:screen}). Only the row-wide 8T approaches the target below 0.5\,V; designs with half-selected cells reach at most 3.63$\sigma$ even at 0.50\,V. Column disturb limited every verified point, producing an optimum NBL of about 70\,mV for the 8T at 0.45\,V (5.17$\sigma$, 88\,\% macro yield).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/screen.pdf}
+\caption{Static screen at $A_{VT}=2.4$\,mV$\cdot$\um. ``RW'' = row-wide writes. The 6T 90/90/180 point at 0.40\,V was below 3.5$\sigma$ in the quick screen and was not verified by importance sampling.}
+\label{fig:screen}
+\end{figure}
+
+\subsection{NBL as a short pulse}
+The static test assumes the bitline stays negative forever. In the array it is negative only during the write. The final Monte Carlo therefore uses transient tests with the real bitline waveform: $\VDD$, then 0\,V for 50\,ps, then $-$NBL for 200\,ps. The written cell must flip within the pulse (SF corner); the unselected cell must not (FS corner). Because a cell needs far longer than 200\,ps to flip, column disturb collapses to about $10^{-11}$ and only write failures remain, which keep falling as the NBL grows (Fig.~\ref{fig:nbl}). At NBL 110\,mV, $\Pc=4.19\times10^{-10}$ (6.14$\sigma$, 99.96\,\% macro yield) at 27\,\textdegree C and $2.10\times10^{-8}$ (5.48$\sigma$, 97.8\,\%) at 85\,\textdegree C. At 0.50\,V the same test passes at both temperatures (6.80$\sigma$ / 6.35$\sigma$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/nbl.pdf}
+\caption{8T row-wide cell at 0.45\,V: $\sigma$-equivalent of $\Pc$ against NBL level for the static test and for the 200\,ps pulse.}
+\label{fig:nbl}
+\end{figure}
+
+\subsection{Adaptive write assist}
+The AWAC of \cite{qiu2026} was built at transistor level on the 0.45\,V column, one per column, with the same write driver, boost capacitor (sized at SF for $-110$\,mV) and the leakage of 127 unselected cells on the bitline. Since \cite{qiu2026} gives no device sizes, the C-element and keeper were sized to switch at 0.45\,V. Table~\ref{tab:awac} summarises the comparison. AWAC saves 12--17\,\% write energy when it does not fire (6\,\% on average) and completes the write of a weak SF cell that the baseline column fails, but it costs 21 extra transistors per column and doubles periphery leakage. Its selectivity also degrades at 0.45\,V: it fires on 17\,\% of writes at 27\,\textdegree C and 52\,\% at 85\,\textdegree C, including false triggers caused by bitline leakage. Finally, it holds the NBL from detection to the end of a 6.7\,ns window, about 2.3\,ns instead of 200\,ps, which raises column disturb by five orders of magnitude (Fig.~\ref{fig:exposure}). Because KV writes are only 0.2\,\% of the dynamic energy and leakage dominates, AWAC raises the energy per token by 1.8\,\%. No yield claim is made for AWAC, since the importance-sampling estimates of that run were not converged; the decision rests on the deterministic area, leakage and energy results.
+
+\begin{table}[t]
+\caption{NBL on every write vs.\ adaptive write assist, per 128\,KB tile}
+\label{tab:awac}
+\centering\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & NBL always & AWAC \\
+\midrule
+Periphery transistors per column & 7 & 28 \\
+Tile area (mm$^2$) & 1.333 & 1.362 \\
+Periphery leakage, 27\,\textdegree C TT & 18.6\,\textmu W & 37.4\,\textmu W \\
+Periphery leakage, 85\,\textdegree C FF & 90.1\,\textmu W & 198\,\textmu W \\
+Write energy per bit, TT 27\,\textdegree C & 16.7\,fJ & 15.7\,fJ \\
+Writes that fire (27 / 85\,\textdegree C) & all & 17\,\% / 52\,\% \\
+NBL exposure of unselected cells & 200\,ps & $\approx$2.3\,ns \\
+Write window & 2.4\,ns & 6.7\,ns \\
+GPT-2 energy per token, 27\,\textdegree C & 54.14\,\textmu J & 55.11\,\textmu J \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/exposure.pdf}
+\caption{Column-disturb probability of an unselected cell (FS corner, 0.45\,V) against the time its bitline stays at $-110$\,mV.}
+\label{fig:exposure}
+\end{figure}
+
+\section{Implementation}
+\subsection{128\,KB macro}
+The macro is organised as 4 banks $\times$ 16 subarrays $\times$ 128 rows $\times$ 128 columns; one word is one 128-bit row. CACTI~7 \cite{cacti7} was run at 1\,V with the 8T cell geometry to obtain area and periphery; its own optimiser preferred 512-row subarrays with a 4:1 column multiplexer, which would reintroduce half-selected cells, so the 128$\times$128 organisation was forced. Periphery energies were scaled by $(\VDD/1\,\mathrm{V})^2$ and delays by the ratio of SPICE fan-out-of-4 delays at SS, while the bitline, wordline and sense energies, read currents and leakage were rebuilt from about 2,500 ngspice runs over five corners and two temperatures. Table~\ref{tab:macro} lists the results. A 5.6$\sigma$-weak cell discharges its read bitline 6.98$\times$ faster than the 127 other cells leak at 27\,\textdegree C and exactly 2.00$\times$ at 85\,\textdegree C, meeting the required factor of two.
+
+\begin{table}[t]
+\caption{128\,KB macro at 0.45\,V, NBL 110\,mV}
+\label{tab:macro}
+\centering\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Area / array efficiency & 1.333\,mm$^2$ / 35.1\,\% \\
+Read energy per 128-bit row (TT) & 17.82\,pJ (139\,fJ/bit) \\
+Write energy per 128-bit row (TT, with NBL) & 16.91\,pJ (132\,fJ/bit) \\
+Access / cycle time (SS) & 44.1 / 45.9\,ns \\
+Leakage, 27\,\textdegree C TT / 85\,\textdegree C FF & 0.84 / 5.59\,mW \\
+Read current, nominal / 5.6$\sigma$-weak (SS) & 4.49 / 0.357\uA \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{KV-cache mapping}
+One attention head needs $1{,}024\times64\times8\,\mathrm{b}\times2 = 128$\,KB, so each tile holds one head and GPT-2 small uses 144 tiles. Bank $b$ holds elements $16b$ to $16b{+}15$ of every vector; keys occupy subarrays 0--7 and values subarrays 8--15; token $t$ is stored in subarray $\lfloor t/128\rfloor$ (plus 8 for $V$) at row $t \bmod 128$ in all four banks, with bit $j$ of local element $e$ in column $8e{+}j$. Storing a new token is therefore eight row-wide writes in one cycle, and tokens $r, r{+}128, \ldots, r{+}896$ can be read together with one single-row read per subarray. Key scales (one per layer, head and dimension) are folded into $q$ and value scales (one per token) into $p$, so the tile needs no scaling hardware.
+
+\subsection{The 8T read port as an AND gate}
+Every bit is stored inverted ($Q=\overline{d}$), so the read stack is gated by $QB=d$ and the precharged read bitline discharges only when $d=1$. Pulsing a row's read wordline only when the corresponding input bit is 1 (a NAND2 followed by the boosted wordline driver) makes the bitline discharge only if the input bit AND the stored bit are both 1 (Fig.~\ref{fig:datapath}, left). Writing $p_t=\sum_i 2^i p_{t,i}$ (8-bit unsigned) and $V_{t,e}=\sum_j w_j d_{t,e,j}$ with $w_j=2^j$ and $w_7=-2^7$,
+\begin{equation}
+(p\!\cdot\!V)_e=\sum_j w_j \sum_i 2^i \sum_t \left(p_{t,i}\wedge d_{t,e,j}\right).
+\end{equation}
+The innermost AND is computed by the read port; the sum over the eight tokens of a group by an 8-input adder tree (TREE8, 7 half adders and 4 full adders); the sum over groups and the factor $2^i$ by an 18-bit shift-accumulator (ACC18) that doubles once per bit of $p$, most significant bit first; and the outer sum by recombining the eight bit-columns of each element (Fig.~\ref{fig:datapath}, right). Every array access remains an ordinary single-row read, so the margins verified in Section~III still apply.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/datapath.png}
+\caption{In-memory $p\!\cdot\!V$ datapath. Left: one lane at transistor level; the 8T read port computes $p_i\wedge d$ on the read bitline (RBL). Right: one column (element $e$, bit $j$) with eight lanes per cycle, TREE8, ACC18, recombination and zero skipping.}
+\label{fig:datapath}
+\end{figure*}
+
+\subsection{Decode step and zero skipping}
+For $n$ cached tokens one decode step takes one cycle to write the new $k$ and $v$; $\min(n,128)$ cycles for $q\!\cdot\!K^{\mathsf{T}}$, in which the same row of the eight key subarrays is read in every bank and multiplied by 16-lane INT8 multipliers beside each bank, giving eight scores per cycle; about $n/8$ cycles for an exact floating-point softmax (modelled, not designed); and a data-dependent number of $p\!\cdot\!V$ cycles. For each bit of $p$, a group of eight tokens whose bits are all 0 is skipped: no wordline is pulsed, no addition occurs and no cycle is spent. Per-token gating is part of the characterised wordline driver; the group-skip decision belongs to the sequencer, which was modelled exactly but not designed, and needs only an 8-input OR per group and a 128-bit priority encoder per bit plane.
+
+\subsection{CIM logic}
+The periphery is custom static CMOS on the same PDK. Each cell was simulated at four supplies, five corners and two temperatures for function, worst delay, energy per operation and leakage (Table~\ref{tab:logic}). All cells work at all ten corner--temperature points. The longest $p\!\cdot\!V$ logic path (TREE8, ACC18 and a flip-flop) takes 8.2\,ns at TT and 13.2\,ns at the worst corner, well inside the 45.9\,ns array cycle. The logic adds about 1.76\,M transistors per tile (21\,\% of the array). A level shifter was added to the wordline driver after its PMOS, on the boosted rail, was found to leak.
+
+\begin{table}[t]
+\caption{CIM logic cells at 0.45\,V}
+\label{tab:logic}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Cell & Tr. & Delay TT & Worst delay & Energy/op \\
+\midrule
+NAND2 (WL gating) & 4 & 0.50\,ns & 0.50\,ns & 0.09\,fJ \\
+Full adder & 28 & 0.86\,ns & 1.38\,ns & 0.57\,fJ \\
+Flip-flop & 18 & 0.58\,ns & 0.88\,ns & 0.42\,fJ \\
+TREE8 & 266 & 2.39\,ns & 3.54\,ns & 5.5\,fJ \\
+ACC18 & 414 & 5.22\,ns & 8.82\,ns & 6.7\,fJ \\
+Read-WL driver & 12 & 0.68\,ns & 0.99\,ns & 25.3\,fJ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Inference framework}
+GPT-2 small from Hugging Face \cite{wolf2020} is run with its attention replaced: $K$, $V$ and $q$ are quantised to INT8 and stored as in the tile, $q\!\cdot\!K^{\mathsf{T}}$ and $p\!\cdot\!V$ are computed in integers exactly as the tile computes them, and softmax stays in floating point. A bit-level tile model (KVTile8) replays real decode steps and also supplies exact operation counts for the energy model.
+
+\section{Evaluation}
+\subsection{Accuracy}
+Table~\ref{tab:acc} reports results on the full WikiText-2 \cite{merity2017} and LAMBADA \cite{paperno2016} test sets, with perplexity computed over non-overlapping 1,024-token windows so that a window never exceeds one tile. The tile raises perplexity by 0.06\,\% and changes two of 5,153 LAMBADA answers. The attention outputs have a cosine similarity of 0.99937 (worst layer) to 0.99994 (best layer) with FP32. A replay of 6 heads $\times$ 1,024 decode steps through KVTile8 matched integer arithmetic bit for bit, so any loss comes from INT8 rounding, not from the CIM datapath. The FP32 baseline matches the published GPT-2 small LAMBADA result.
+
+\begin{table}[t]
+\caption{GPT-2 small accuracy with the KV cache in INT8 tiles}
+\label{tab:acc}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric (full test set) & FP32 & Tiles & Change \\
+\midrule
+WikiText-2 perplexity & 29.941 & 29.958 & +0.06\,\% \\
+LAMBADA accuracy & 32.56\,\% & 32.52\,\% & $-$2 items \\
+LAMBADA last-word perplexity & 40.06 & 39.88 & $-$0.18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zero skipping}
+Without skipping, bit-serial $p\!\cdot\!V$ would cost $8\min(n,128)$ cycles, 1,024 at full context. Fig.~\ref{fig:pv} shows the measured cost for three heads. A broad head that spreads its attention approaches the bound, whereas a sharp head needs about 60 cycles at 1,024 tokens. On average a stored token has 2.7 of its 8 $p$ bits set and therefore receives 2.7 wordline pulses per step. The sparsity is a property of GPT-2's dense attention; no pruning or retraining is involved.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/pv.pdf}
+\caption{$p\!\cdot\!V$ cycles per decode step for three GPT-2 heads (KVTile8 replay on WikiText-2).}
+\label{fig:pv}
+\end{figure}
+
+\subsection{Energy and throughput}
+For every layer, head and decode step, the exact counts of cycles, row reads, wordline pulses and adder operations are multiplied by their energies: 0.63\,pJ per bank for a row read beside the array (17.8\,pJ for a conventional macro read through the H-tree), 1.67\,pJ per bank for a row write, 3.14\,pJ per $q\!\cdot\!K^{\mathsf{T}}$ score and 10.08\,pJ per $p\!\cdot\!V$ cycle per tile. With
+\begin{align}
+E_{\mathrm{dyn}} &= \textstyle\sum_{\mathrm{op}} N_{\mathrm{op}}E_{\mathrm{op}}, \\
+t_{\mathrm{token}} &= \textstyle\sum_{12\ \mathrm{layers}} \max_{\mathrm{head}} N_{\mathrm{cycles}} \times 45.9\,\mathrm{ns}, \\
+E_{\mathrm{token}} &= E_{\mathrm{dyn}} + P_{\mathrm{leak}}\,t_{\mathrm{token}},
+\end{align}
+and $P_{\mathrm{leak}} = 144\times(0.604+0.234+0.191)$\,mW $\approx 148$\,mW (cells, periphery and logic), Table~\ref{tab:energy} summarises the results, averaged over a 1,024-token window. The dynamic energy is 0.85\,\textmu J per token (Fig.~\ref{fig:energy}); leakage over the 0.36\,ms latency adds 53.3\,\textmu J. The 22.1\,TOPS/W figure counts dynamic energy only; with leakage it is 0.35\,TOPS/W. The conventional baseline reads every key and value row through the 128-bit port to the same multipliers; it is 6.4$\times$ slower, and because both designs are leakage-dominated, most of the 5.3$\times$ energy gain comes from finishing sooner. The softmax unit (about 74\,nJ per token at 1\,pJ per score), the sequencer and the rest of GPT-2 are not included.
+
+\begin{table}[t]
+\caption{Attention cost per generated token, 144 tiles, 0.45\,V}
+\label{tab:energy}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Per token & 27\,\textdegree C TT & 85\,\textdegree C FF \\
+\midrule
+Dynamic / leakage energy & 0.85 / 53.3\,\textmu J & 0.85 / 353.3\,\textmu J \\
+Total energy & 54.1\,\textmu J & 354.2\,\textmu J \\
+Latency / tokens per second & 0.36\,ms / 2,782 & 0.36\,ms / 2,782 \\
+TOPS/W, dynamic / total & 22.1 / 0.35 & 22.1 / 0.053 \\
+Conventional reads: energy & 288.6\,\textmu J & 1,863\,\textmu J \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/energy.pdf}
+\caption{Dynamic energy per generated token by component (0.85\,\textmu J in total).}
+\label{fig:energy}
+\end{figure}
+
+\subsection{Supply voltage}
+At 0.50\,V the design passes yield at both temperatures, cycles in 22.7\,ns and needs 34.5\,\textmu J per token at full speed, because it finishes each token sooner while leakage dominates; at 0.40\,V the cycle grows to 113.9\,ns and the static screen gives only 3.63$\sigma$. Relative to 0.50\,V, 0.45\,V has 19\,\% lower energy per operation and about 21\,\% lower leakage power, which pays off when the tiles must wait for the rest of the model. It is also the sub-0.5\,V point targeted by this work.
+
+\subsection{Comparison with prior work}
+Table~\ref{tab:sota} places the results in context. No published design combines a sub-0.5\,V, 45\,nm SRAM KV cache with CIM, so the comparison is per axis, and published figures are measured or post-layout macros at other nodes and voltages. The array energy per bit is of the same order as measured near-threshold 8T SRAMs, and the dynamic efficiency is within the range of 28--65\,nm attention CIMs operating at higher supplies. The main weakness is total energy, set by leakage over a slow 22\,MHz cycle, and array density.
+
+\begin{table}[t]
+\caption{Context with published work}
+\label{tab:sota}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Work & Node & $\VDD$ & Key figure \\
+\midrule
+8T U-DVS SRAM \cite{sinangil2009} & 65\,nm & 0.4\,V & $<$0.1\,pJ/bit/access \\
+Digital CIM \cite{chih2021} & 22\,nm & -- & 89\,TOPS/W \\
+D6CIM \cite{oh2023} & 28\,nm & -- & 60.4\,TOPS/W (1--8\,b) \\
+Sparse transformer \cite{liu2023} & 28\,nm & -- & 53.8\,TOPS/W (8\,b) \\
+Attention-score CIM \cite{yu2025} & 65\,nm & 1.0\,V & 34.1\,TOPS/W \\
+CIMple \cite{ahn2026} & 28\,nm & 0.85\,V & 26.1\,TOPS/W (INT8) \\
+\midrule
+This work (simulated) & 45\,nm & 0.45\,V & 139\,fJ/bit read; \\
+ & & & 22.1\,TOPS/W (INT8, dyn.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations and Future Work}
+The 6.14$\sigma$ sign-off drives the bitline with an ideal source. With a real write driver and boost capacitor on the 40\,fF bitline, the bitline ramps rather than steps: a first study needed a 4\,\textmu m driver and a pulse of about 1\,ns, at which column disturb rises to $1.8\times10^{-6}$ at 27\,\textdegree C. Sizing this write path and re-checking 0.45 and 0.50\,V is in progress; if 0.45\,V does not pass, 0.50\,V becomes the operating point. At 85\,\textdegree C the design reaches 5.48$\sigma$, which ECC or spare columns would recover. Only attention runs on the tiles, the softmax unit and sequencer are modelled rather than designed, and no bit-error injection has been performed. The results depend on $A_{VT}=2.4$\,mV$\cdot$\um, the cell area is a rule-based estimate without layout, and all results are from simulation. Since leakage dominates, power gating of unused rows (a first study saved about 16\,\% of the energy per token at half-full context, but at a 16.8\,\% area cost for the footers) is the most promising next step.
+
+\section{Conclusion}
+Writing whole rows removes the half-select problem and makes a sub-0.5\,V 8T SRAM viable: with a 110\,mV NBL applied for only 200\,ps, the cell reaches 6.14$\sigma$ at 0.45\,V and 27\,\textdegree C, with about twice the SNM of a 6T of equal area. An adaptive write assist was found to add cost without benefit in this leakage-dominated setting. The same array computes attention in place through its read port, keeping GPT-2 accuracy within 0.06\,\% perplexity and attaining 22.1\,TOPS/W dynamic efficiency with 5.3$\times$ less energy than conventional reads. The results identify leakage, which makes up 98\,\% of the energy per token, as the bottleneck that future work on such memories must address.
+
+\begin{thebibliography}{00}
+\bibitem{vaswani2017} A. Vaswani \textit{et al.}, ``Attention is all you need,'' in \textit{Proc. NeurIPS}, 2017, pp. 5998--6008.
+\bibitem{pope2023} R. Pope \textit{et al.}, ``Efficiently scaling transformer inference,'' in \textit{Proc. MLSys}, 2023.
+\bibitem{kwon2023} W. Kwon \textit{et al.}, ``Efficient memory management for large language model serving with PagedAttention,'' in \textit{Proc. ACM SOSP}, 2023, pp. 611--626.
+\bibitem{radford2019} A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, and I. Sutskever, ``Language models are unsupervised multitask learners,'' OpenAI, Tech. Rep., 2019.
+\bibitem{qiu2026} G. Qiu, T. Xu, Z. Hu, Z. Zhang, and D. Bi, ``A novel high-performance SRAM design using adaptive write-assist circuit and successive improvement offset of SA,'' \textit{IEEE Trans. Circuits Syst. I, Reg. Papers}, vol. 73, no. 5, May 2026.
+\bibitem{chang2005} L. Chang \textit{et al.}, ``Stable SRAM cell design for the 32 nm node and beyond,'' in \textit{Symp. VLSI Technology Dig. Tech. Papers}, 2005, pp. 128--129.
+\bibitem{calhoun2007} B. H. Calhoun and A. P. Chandrakasan, ``A 256-kb 65-nm sub-threshold SRAM design for ultra-low-voltage operation,'' \textit{IEEE J. Solid-State Circuits}, vol. 42, no. 3, pp. 680--688, Mar. 2007.
+\bibitem{verma2008} N. Verma and A. P. Chandrakasan, ``A 256 kb 65 nm 8T subthreshold SRAM employing sense-amplifier redundancy,'' \textit{IEEE J. Solid-State Circuits}, vol. 43, no. 1, pp. 141--149, Jan. 2008.
+\bibitem{sinangil2009} M. E. Sinangil, N. Verma, and A. P. Chandrakasan, ``A reconfigurable 8T ultra-dynamic voltage scalable (U-DVS) SRAM in 65 nm CMOS,'' \textit{IEEE J. Solid-State Circuits}, vol. 44, no. 11, pp. 3163--3173, Nov. 2009.
+\bibitem{fujimura2010} Y. Fujimura \textit{et al.}, ``A configurable SRAM with constant-negative-level write buffer for low-voltage operation with 0.149\,\textmu m$^2$ cell in 32 nm high-k metal-gate CMOS,'' in \textit{IEEE ISSCC Dig. Tech. Papers}, 2010, pp. 348--349.
+\bibitem{pelgrom1989} M. J. M. Pelgrom, A. C. J. Duinmaijer, and A. P. G. Welbers, ``Matching properties of MOS transistors,'' \textit{IEEE J. Solid-State Circuits}, vol. 24, no. 5, pp. 1433--1439, Oct. 1989.
+\bibitem{seevinck1987} E. Seevinck, F. J. List, and J. Lohstroh, ``Static-noise margin analysis of MOS SRAM cells,'' \textit{IEEE J. Solid-State Circuits}, vol. 22, no. 5, pp. 748--754, Oct. 1987.
+\bibitem{kanj2006} R. Kanj, R. Joshi, and S. Nassif, ``Mixture importance sampling and its application to the analysis of SRAM designs in the presence of rare failure events,'' in \textit{Proc. DAC}, 2006, pp. 69--72.
+\bibitem{hasofer1974} A. M. Hasofer and N. C. Lind, ``Exact and invariant second-moment code format,'' \textit{J. Eng. Mech. Div.}, vol. 100, no. 1, pp. 111--121, 1974.
+\bibitem{rackwitz1978} R. Rackwitz and B. Fiessler, ``Structural reliability under combined random load sequences,'' \textit{Comput. Struct.}, vol. 9, no. 5, pp. 489--494, 1978.
+\bibitem{chih2021} Y.-D. Chih \textit{et al.}, ``An 89TOPS/W and 16.3TOPS/mm$^2$ all-digital SRAM-based full-precision compute-in memory macro in 22nm for machine-learning edge applications,'' in \textit{IEEE ISSCC Dig. Tech. Papers}, 2021, pp. 252--254.
+\bibitem{oh2023} J. Oh, C.-T. Lin, and M. Seok, ``D6CIM: 60.4-TOPS/W, 1.46-TOPS/mm$^2$, 1005-Kb/mm$^2$ digital 6T-SRAM-based compute-in-memory macro supporting 1-to-8b fixed-point arithmetic in 28-nm CMOS,'' in \textit{Proc. ESSCIRC}, 2023, pp. 413--416.
+\bibitem{tu2023} F. Tu \textit{et al.}, ``MulTCIM: A 28nm 2.24\textmu J/token attention-token-bit hybrid sparse digital CIM-based accelerator for multimodal transformers,'' in \textit{IEEE ISSCC Dig. Tech. Papers}, 2023, pp. 248--250.
+\bibitem{liu2023} S. Liu \textit{et al.}, ``A 28nm 53.8TOPS/W 8b sparse transformer accelerator with in-memory butterfly zero skipper for unstructured-pruned NN and CIM-based local-attention-reusable engine,'' in \textit{IEEE ISSCC Dig. Tech. Papers}, 2023.
+\bibitem{yu2025} J. Yu \textit{et al.}, ``A digital SRAM-based compute-in-memory macro for weight-stationary dynamic matrix multiplication in transformer attention score computation,'' arXiv:2511.12152, 2025.
+\bibitem{ahn2026} B. Ahn, X. Tao, M. D. Gomony, M. Geilen, and H. Corporaal, ``CIMple: Standard-cell SRAM-based CIM with LUT-based split softmax for attention acceleration,'' arXiv:2604.15944, 2026.
+\bibitem{stine2007} J. E. Stine \textit{et al.}, ``FreePDK: An open-source variation-aware design kit,'' in \textit{Proc. IEEE Int. Conf. Microelectronic Systems Education (MSE)}, 2007, pp. 173--174.
+\bibitem{cacti7} R. Balasubramonian, A. B. Kahng, N. Muralimanohar, A. Shafiee, and V. Srinivas, ``CACTI 7: New tools for interconnect exploration in innovative off-chip memories,'' \textit{ACM Trans. Archit. Code Optim.}, vol. 14, no. 2, pp. 14:1--14:25, 2017.
+\bibitem{wolf2020} T. Wolf \textit{et al.}, ``Transformers: State-of-the-art natural language processing,'' in \textit{Proc. EMNLP: System Demonstrations}, 2020, pp. 38--45.
+\bibitem{merity2017} S. Merity, C. Xiong, J. Bradbury, and R. Socher, ``Pointer sentinel mixture models,'' in \textit{Proc. ICLR}, 2017.
+\bibitem{paperno2016} D. Paperno \textit{et al.}, ``The LAMBADA dataset: Word prediction requiring a broad discourse context,'' in \textit{Proc. ACL}, 2016, pp. 1525--1534.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,45 @@
+{
+ "8T-RW 90/180/90 + 180/180 stack": {
+  "h_um": 0.37,
+  "w_um": 1.205,
+  "area_um2": 0.44585,
+  "m2_tracks_fit": 8,
+  "m2_tracks_needed": 5,
+  "parts": {
+   "edge": 0.08,
+   "n_strips": 0.36,
+   "well_gaps": 0.22,
+   "p_strips": 0.18,
+   "p_to_p": 0.10500000000000001,
+   "read_stack": 0.26
+  }
+ },
+ "6T 90/120/180 (unassisted pick)": {
+  "h_um": 0.37,
+  "w_um": 0.9450000000000001,
+  "area_um2": 0.34965,
+  "m2_tracks_fit": 6,
+  "m2_tracks_needed": 4,
+  "parts": {
+   "edge": 0.08,
+   "n_strips": 0.36,
+   "well_gaps": 0.22,
+   "p_strips": 0.18,
+   "p_to_p": 0.10500000000000001
+  }
+ },
+ "6T 90/90/180 (assisted pick)": {
+  "h_um": 0.37,
+  "w_um": 0.9450000000000001,
+  "area_um2": 0.34965,
+  "m2_tracks_fit": 6,
+  "m2_tracks_needed": 4,
+  "parts": {
+   "edge": 0.08,
+   "n_strips": 0.36,
+   "well_gaps": 0.22,
+   "p_strips": 0.18,
+   "p_to_p": 0.10500000000000001
+  }
+ }
+}

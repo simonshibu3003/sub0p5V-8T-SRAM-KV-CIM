@@ -1,0 +1,1 @@
+{"spec": {"core": "c8rw", "vdd": 0.4, "avt": 2.4, "ev": "write", "ud_r": 0, "ud_w": 0, "nbl": 90, "n_is": 500, "key": "c8rw_400_write_0_0_90_a2.4", "pause": 10.0}, "g_nominal": 0.1834, "beta_hl": 5.4140625, "p_one": 2.8386031003408256e-08, "se_one": 3.3400024404816505e-09, "ess": 63.22298638289161, "hits": 247, "sim_errors": 0, "note": "", "seconds": 26.13108801841736}

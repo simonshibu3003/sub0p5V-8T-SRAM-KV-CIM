@@ -1,0 +1,72 @@
+
+=== Row power gating of the 8T-RW array at 0.45 V (high-Vt footer per 128-cell row; read stack ungated) ===
+Hold-yield budget: P_cell <= 9.585e-09; P_cell of the design without hold: 27 C 4.05e-10, 85 C 2.05e-08
+
+-- 1. one cell at an ideal virtual ground (pull-down sources on VVSS, bodies at 0) --
+  VVSS   T   leak TT   leak SS   leak FF   leak SF   leak FS  vs 0 mV  hold SNM  beta     P/lobe (ESS)    P_cell  sigma   Y128
+    mV   C        nW        nW        nW        nW        nW     (TT)        mV
+     0  27    0.5765    0.2934    1.1661    0.4369    1.0226    1.000     162.4  6.78  6.25e-12 ( 57)  4.18e-10   6.14  100.0
+     0  85    2.0746    1.1470    3.8190    1.5577    3.4083    1.000     155.3  6.29  2.10e-10 ( 61)  2.10e-08   5.48   97.8
+    50  27    0.3700    0.1894    0.7478    0.3096    0.6276    0.642     144.0  6.10  6.24e-10 ( 59)  1.65e-09   5.92   99.8
+    50  85    1.3655    0.7585    2.5104    1.1142    2.1544    0.658     137.2  5.66  1.18e-08 ( 76)  4.41e-08   5.35   95.5
+   100  27    0.3319    0.1697    0.6706    0.2706    0.5696    0.576     124.8  5.41  3.08e-08 ( 61)  6.19e-08   5.29   93.7
+   100  85    1.2024    0.6673    2.2098    0.9753    1.9014    0.580     118.2  5.00  3.18e-07 ( 65)  6.56e-07   4.84   50.2
+   150  27    0.3140    0.1605    0.6337    0.2457    0.5485    0.545     104.9  4.70  1.36e-06 ( 77)  2.73e-06   4.55    5.7
+   150  85    1.1380    0.6310    2.0902    0.8980    1.8227    0.549      98.4  4.32  9.92e-06 ( 66)  1.99e-05   4.11    0.0
+   200  27    0.2992    0.1531    0.6029    0.2250    0.5309    0.519      84.1  3.96  4.70e-05 ( 82)  9.41e-05   3.73    0.0
+   200  85    1.0894    0.6044    1.9988    0.8354    1.7669    0.525      77.9  3.61  2.38e-04 ( 10)  4.77e-04   3.30    0.0
+   250  27    0.2872    0.1472    0.5780    0.2076    0.5171    0.498      62.5  3.17  1.53e-03 ( 11)  3.05e-03   2.74    0.0
+   250  85    1.0487    0.5823    1.9216    0.7811    1.7206    0.505      56.7  2.79  3.23e-03 ( 83)  6.47e-03   2.49    0.0
+  cell leakage at VVSS 0, TT 27 C: 0.576 nW = VDD 0.201 + bitlines 0.228 + read bitline 0.147 nW
+  -> retention level used: VVSS = 50 mV (highest level whose hold failures keep P_cell within budget at 27 C)
+
+-- 2. one row with a real footer (128 cells) --
+  footer high-Vt NMOS 102.40 um per row, gate driven to 0.55 V from the read-wordline boost rail (VVSS rise 41.5 mV, limit 22.5 mV, row-wide write, worst corner at 27 C; LIMIT NOT MET at the 100 um cap)
+  clamp low-Vt diode W/L 0.84 um / 50 nm + high-Vt enable; retention VVSS at FS 27 C 50 mV (target 50 mV)
+  corner   T  ACTIVE nW   RET nW  RET VVSS keeps   OFF nW write bump  wake ns wake fJ/row  break-even
+      TT  27     0.5764   0.3589      59mV   yes   0.2476     35.8mV     0.19        38.8    1394.3ns
+      SS  27     0.2934   0.1842      58mV   yes   0.1279     40.7mV     0.22        39.0    2792.9ns
+      FF  27     1.1660   0.7236      60mV   yes   0.4970     31.2mV     0.16        38.6     681.2ns
+      SF  27     0.4369   0.2800      85mV   yes   0.1284     41.5mV     0.24        40.1    1997.6ns
+      FS  27     1.0225   0.6276      50mV   yes   0.4895     30.3mV     0.15        38.1     754.4ns
+      TT  85     2.0738   1.2513      77mV   yes   0.8781     32.4mV     0.20        39.1     371.6ns
+      SS  85     1.1467   0.6972      76mV   yes   0.4907     35.5mV     0.23        39.6     688.0ns
+      FF  85     3.8171   2.2932      79mV   yes   1.6041     29.2mV     0.17        38.4     197.1ns
+      SF  85     1.5571   0.9627     107mV   yes   0.4911     35.9mV     0.25        40.9     537.1ns
+      FS  85     3.4067   2.0256      67mV   yes   1.6005     28.8mV     0.16        38.2     216.0ns
+  area: 27.36 um2 per row -> 0.2241 mm2 per tile (16.8 % of 1.3332 mm2)
+
+-- 3. tile leakage and GPT-2 energy per token (144 tiles; periphery and CIM logic unchanged) --
+  27C TT: per tile, cells 604 uW + periphery 234 uW (macro model) + CIM logic 191 uW; cell states vs no gating: ACTIVE x1.000, RETENTION x0.623, OFF x0.4296
+   fill 50 %: tile cell leakage 604 -> 432 uW (empty rows OFF), 318 uW while idle (+ written rows in RETENTION)
+     idle   no gating   empty OFF  + RET idle   (energy per token, uJ; saving vs no gating)
+       0%       54.14    45.21 ( 16%)    45.21 ( 16%)
+      25%       71.90    60.00 ( 17%)    58.05 ( 19%)
+      50%      107.42    89.57 ( 17%)    83.69 ( 22%)
+      75%      213.99   178.29 ( 17%)   160.60 ( 25%)
+      90%      533.70   444.44 ( 17%)   391.32 ( 27%)
+   fill 100 %: tile cell leakage 604 -> 604 uW (empty rows OFF), 376 uW while idle (+ written rows in RETENTION)
+     idle   no gating   empty OFF  + RET idle   (energy per token, uJ; saving vs no gating)
+       0%       54.14    54.14 (  0%)    54.14 (  0%)
+      25%       71.90    71.90 (  0%)    68.01 (  5%)
+      50%      107.42   107.42 (  0%)    95.65 ( 11%)
+      75%      213.99   213.98 (  0%)   178.60 ( 17%)
+      90%      533.70   533.67 (  0%)   427.44 ( 20%)
+  85C FF: per tile, cells 4005 uW + periphery 1589 uW (macro model) + CIM logic 1232 uW; cell states vs no gating: ACTIVE x1.000, RETENTION x0.600, OFF x0.4200
+   fill 50 %: tile cell leakage 4005 -> 2842 uW (empty rows OFF), 2043 uW while idle (+ written rows in RETENTION)
+     idle   no gating   empty OFF  + RET idle   (energy per token, uJ; saving vs no gating)
+       0%      354.16   293.99 ( 17%)   293.99 ( 17%)
+      25%      471.93   391.71 ( 17%)   377.94 ( 20%)
+      50%      707.46   587.13 ( 17%)   545.79 ( 23%)
+      75%     1414.07  1173.41 ( 17%)  1049.35 ( 26%)
+      90%     3533.89  2932.25 ( 17%)  2560.02 ( 28%)
+   fill 100 %: tile cell leakage 4005 -> 4003 uW (empty rows OFF), 2405 uW while idle (+ written rows in RETENTION)
+     idle   no gating   empty OFF  + RET idle   (energy per token, uJ; saving vs no gating)
+       0%      354.16   354.06 (  0%)   354.06 (  0%)
+      25%      471.93   471.79 (  0%)   444.26 (  6%)
+      50%      707.46   707.26 (  0%)   624.58 ( 12%)
+      75%     1414.07  1413.66 (  0%)  1165.54 ( 18%)
+      90%     3533.89  3532.87 (  0%)  2788.41 ( 21%)
+  Energy per token = dynamic + leakage x (active time + idle time); idle time = active x idle/(1 - idle). With RETENTION, every written row wakes once per token.
+
+Assumptions: VVSS wire 0.08 fF per cell; footer/clamp area 0.25 um2 per um of width, row drivers 0.167 um2 per transistor; bitlines stay precharged in every state; write yield with the footer on not re-simulated (rail rise <= 5 % by construction); the hold yield at the real retention level is read from the ideal-VVSS results.
